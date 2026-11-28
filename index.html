@@ -53,6 +53,14 @@
     #hud{width:calc(100% - 32px);inset-inline-start:16px;inset-block-end:16px;max-height:46vh}
     .titles p{display:none}
   }
+#solved{position:fixed;z-index:27;inset:0;display:none;place-items:center;padding:16px;background:rgba(4,6,12,.82);backdrop-filter:blur(6px)}
+#solved.on{display:grid}
+#solved .sbox{width:min(980px,100%);max-height:92vh;overflow:auto;background:#0a0e19;color:#eef2ff;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px}
+#solved .sg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){#solved .sg{grid-template-columns:1fr}}
+#solved p{color:#8b9ab5;font-size:13.5px;line-height:1.7;margin:0 0 10px}
+#solved h3{margin:0 0 6px;font-size:18px}#solved h4{margin:0 0 6px;font-size:15px;color:#ffd08a}
+#solved .law{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7fb2ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;margin:0 0 10px;line-height:1.7}
 </style>
 <style id="learn-css">
   body.learning #hud,body.learning header,body.learning .topright{display:none}
@@ -178,6 +186,11 @@
       <table id="kTable"></table>
     </div>
   </div>
+</div></div>
+<div id="solved"><div class="sbox">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h3>TWO SOLVED PROBLEMS</h3><button class="pill" id="sClose">Close</button></div>
+ <p>Both are worked step by step with real numbers, computed by this page from the same constants the orrery uses.</p>
+ <div class="sg"><div id="so1"></div><div id="so2"></div></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -961,6 +974,37 @@ window.__LEARN = LEARN;
     btn.textContent=on?'Sound on':'Sound off';
     btn.setAttribute('aria-pressed',on?'true':'false');
   });
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), G=6.6743e-11, AU=1.495978707e11, YR=365.25*86400;
+  const f=x=>x.toExponential(3).replace('e+','×10^').replace('e-','×10^-');
+  function fill(){
+    const GM=4.282837e13, R=3396.2e3, m=60;
+    const g=GM/(R*R), W=m*g, ve=Math.sqrt(2*GM/R), gE=3.986004418e14/(6371e3*6371e3);
+    $('so1').innerHTML='<h4>Problem 1: your weight and the escape speed on Mars</h4>'+
+     '<p><b>Given:</b> mass m = 60 kg, Mars GM = 4.282837×10^13 m³/s², radius R = 3396.2 km.</p>'+
+     '<p><b>Find:</b> g on Mars, your weight there, and the speed needed to leave Mars for good.</p>'+
+     '<div class="law">g = GM / R² = '+f(GM)+' / ('+f(R)+')² = <b>'+g.toFixed(2)+' m/s²</b></div>'+
+     '<div class="law">W = m·g = 60 × '+g.toFixed(3)+' = <b>'+W.toFixed(0)+' N</b> (on Earth: 60 × '+gE.toFixed(2)+' = '+(60*gE).toFixed(0)+' N)</div>'+
+     '<div class="law">v<sub>esc</sub> = √(2GM / R) = √(2 × '+f(GM)+' / '+f(R)+') = <b>'+(ve/1000).toFixed(2)+' km/s</b></div>'+
+     '<p>Your mass stays 60 kg. Your weight is only '+(W/(60*gE)*100).toFixed(0)+'% of the weight on Earth. Try it: Enter Mars and move the mass slider.</p>';
+    const a=1.52368, T=Math.pow(a,1.5), Tdays=T*365.25;
+    const aM=a*AU, TT=2*Math.PI*Math.sqrt(aM*aM*aM/1.32712440018e20);
+    $('so2').innerHTML='<h4>Problem 2: how long is a year on Mars? (Kepler\'s third law)</h4>'+
+     '<p><b>Given:</b> the semi-major axis of Mars is a = 1.52368 AU. For the Sun, T² = a³ when T is in years and a is in AU.</p>'+
+     '<p><b>Find:</b> the orbital period of Mars.</p>'+
+     '<div class="law">T² = a³ = 1.52368³ = '+Math.pow(a,3).toFixed(4)+'</div>'+
+     '<div class="law">T = √'+Math.pow(a,3).toFixed(4)+' = <b>'+T.toFixed(3)+' years</b> = '+Tdays.toFixed(0)+' days</div>'+
+     '<p>Check with Newton: T = 2π√(a³/GM<sub>Sun</sub>) with GM<sub>Sun</sub> = 1.32712×10^20 m³/s² gives '+(TT/YR).toFixed(3)+' years. Both agree. A Martian year is about '+(T).toFixed(2)+' Earth years, so Mars needs almost two Earth years to circle the Sun once. Open the Kepler lab and choose Mars to see the same table row.</p>';
+  }
+  const tr=document.createElement('button'); tr.className='chip'; tr.id='btnSolved'; tr.textContent='Solved problems';
+  $('btnAbout').before(tr);
+  tr.onclick=()=>{fill();$('solved').classList.add('on')};
+  $('sClose').onclick=()=>$('solved').classList.remove('on');
+  $('solved').onclick=e=>{if(e.target.id==='solved')$('solved').classList.remove('on')};
+  window.__SOLVED={fill};
 })();
 </script>
 
